@@ -1,0 +1,36 @@
+name: Build Windows .exe
+
+# Builds a Windows .exe on every push and on manual trigger.
+# Download the .exe from the Actions tab → most-recent run → "Artifacts" → "PDF-Page-Splitter-Windows".
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:  # adds a "Run workflow" button in the Actions tab
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pypdf tkinterdnd2 pyinstaller
+
+      - name: Build .exe
+        run: |
+          pyinstaller --onefile --windowed --name "PDF Page Splitter" --collect-all tkinterdnd2 split.py
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PDF-Page-Splitter-Windows
+          path: dist/PDF Page Splitter.exe
